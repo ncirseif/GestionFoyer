@@ -18,6 +18,6 @@ public class Universite implements Serializable {
     private String nomUniversite;
     private String adresse;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private Foyer foyer;
 }

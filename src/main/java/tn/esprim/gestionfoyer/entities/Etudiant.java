@@ -25,7 +25,7 @@ public class Etudiant implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date dateNaissance;
 
-    @ManyToMany(mappedBy = "etudiants")
+    @ManyToMany(mappedBy = "etudiants", fetch = FetchType.LAZY)
     @ToString.Exclude
     private Set<Reservation> reservations;
 }

@@ -19,11 +19,11 @@ public class Foyer implements Serializable {
     private String nomFoyer;
     private Long capaciteFoyer;
 
-    @OneToOne(mappedBy = "foyer")
+    @OneToOne(mappedBy = "foyer", fetch = FetchType.EAGER)
     @ToString.Exclude
     private Universite universite;
 
-    @OneToMany(mappedBy = "foyer")
+    @OneToMany(mappedBy = "foyer", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @ToString.Exclude
     private Set<Bloc> blocs;
 }

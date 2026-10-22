@@ -163,4 +163,101 @@ class EntitiesPersistenceTest {
         Etudiant e = em.find(Etudiant.class, etudiant.getIdEtudiant());
         assertEquals("RES-TEST-002", e.getReservations().iterator().next().getIdReservation());
     }
+
+    @Test
+    void persistingUniversiteCascadesToFoyer() {
+        Foyer foyer = new Foyer();
+        foyer.setNomFoyer("Foyer Cascade");
+
+        Universite universite = new Universite();
+        universite.setNomUniversite("ESPRIT");
+        universite.setFoyer(foyer);
+        em.persist(universite); // foyer is NOT persisted explicitly
+        em.flush();
+        em.clear();
+
+        assertNotNull(foyer.getIdFoyer(), "CascadeType.ALL should persist the foyer");
+        Universite u = em.find(Universite.class, universite.getIdUniversite());
+        assertEquals("Foyer Cascade", u.getFoyer().getNomFoyer());
+    }
+
+    @Test
+    void persistingFoyerCascadesToBlocsAndChambres() {
+        Foyer foyer = new Foyer();
+        foyer.setNomFoyer("Foyer B");
+
+        Bloc bloc = new Bloc();
+        bloc.setNomBloc("Bloc B");
+        bloc.setFoyer(foyer);
+        foyer.setBlocs(new HashSet<>(Set.of(bloc)));
+
+        Chambre chambre = new Chambre();
+        chambre.setNumeroChambre(303L);
+        chambre.setBloc(bloc);
+        bloc.setChambres(new HashSet<>(Set.of(chambre)));
+
+        em.persist(foyer); // bloc and chambre are NOT persisted explicitly
+        em.flush();
+        em.clear();
+
+        assertNotNull(bloc.getIdBloc(), "PERSIST should cascade Foyer -> Bloc");
+        assertNotNull(chambre.getIdChambre(), "PERSIST should cascade Bloc -> Chambre");
+        Chambre c = em.find(Chambre.class, chambre.getIdChambre());
+        assertEquals("Foyer B", c.getBloc().getFoyer().getNomFoyer());
+    }
+
+    @Test
+    void reservationCascadesToNewEtudiants() {
+        Etudiant etudiant = new Etudiant();
+        etudiant.setNomEt("Nouveau");
+
+        Reservation reservation = new Reservation();
+        reservation.setIdReservation("RES-TEST-003");
+        reservation.setEtudiants(new HashSet<>(Set.of(etudiant)));
+        em.persist(reservation); // etudiant is NOT persisted explicitly
+        em.flush();
+
+        assertNotNull(etudiant.getIdEtudiant(), "PERSIST should cascade Reservation -> Etudiant");
+    }
+
+    @Test
+    void removingReservationDoesNotDeleteEtudiant() {
+        Etudiant etudiant = new Etudiant();
+        etudiant.setNomEt("Partage");
+        em.persist(etudiant);
+
+        Reservation reservation = new Reservation();
+        reservation.setIdReservation("RES-TEST-004");
+        reservation.setEtudiants(new HashSet<>(Set.of(etudiant)));
+        em.persist(reservation);
+        em.flush();
+
+        em.remove(reservation);
+        em.flush();
+        em.clear();
+
+        assertNull(em.find(Reservation.class, "RES-TEST-004"));
+        assertNotNull(em.find(Etudiant.class, etudiant.getIdEtudiant()),
+                "No REMOVE cascade on ManyToMany: the student must survive");
+    }
+
+    @Test
+    void chambreRemovesOrphanReservations() {
+        Reservation reservation = new Reservation();
+        reservation.setIdReservation("RES-TEST-005");
+
+        Chambre chambre = new Chambre();
+        chambre.setNumeroChambre(404L);
+        chambre.setReservations(new HashSet<>(Set.of(reservation)));
+        em.persist(chambre); // reservation persisted by CascadeType.ALL
+        em.flush();
+
+        assertNotNull(em.find(Reservation.class, "RES-TEST-005"));
+
+        chambre.getReservations().clear(); // orphanRemoval deletes it
+        em.flush();
+        em.clear();
+
+        assertNull(em.find(Reservation.class, "RES-TEST-005"));
+    }
 }

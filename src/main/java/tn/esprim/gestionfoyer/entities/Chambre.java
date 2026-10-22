@@ -20,10 +20,10 @@ public class Chambre implements Serializable {
     @Enumerated(EnumType.STRING)
     private TypeChambre typeC;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     private Bloc bloc;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @ToString.Exclude
     private Set<Reservation> reservations;
 }

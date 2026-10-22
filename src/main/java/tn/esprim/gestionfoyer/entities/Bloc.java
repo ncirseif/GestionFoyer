@@ -19,10 +19,10 @@ public class Bloc implements Serializable {
     private String nomBloc;
     private Long capaciteBloc;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     private Foyer foyer;
 
-    @OneToMany(mappedBy = "bloc")
+    @OneToMany(mappedBy = "bloc", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @ToString.Exclude
     private Set<Chambre> chambres;
 }

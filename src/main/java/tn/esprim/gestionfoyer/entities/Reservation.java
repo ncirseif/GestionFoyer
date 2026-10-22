@@ -21,7 +21,7 @@ public class Reservation implements Serializable {
     private Date anneeUniversitaire;
     private boolean estValide;
 
-    @ManyToMany
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @ToString.Exclude
     private Set<Etudiant> etudiants;
 }
