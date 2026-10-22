@@ -1,6 +1,5 @@
 package tn.esprim.gestionfoyer.entities;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -17,7 +16,6 @@ import java.util.Set;
 public class Reservation implements Serializable {
     @Id
     private String idReservation;
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date anneeUniversitaire;
     private boolean estValide;
 

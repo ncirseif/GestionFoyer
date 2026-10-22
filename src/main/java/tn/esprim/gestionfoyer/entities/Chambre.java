@@ -23,7 +23,7 @@ public class Chambre implements Serializable {
     @ManyToOne(fetch = FetchType.EAGER)
     private Bloc bloc;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @ToString.Exclude
     private Set<Reservation> reservations;
 }
