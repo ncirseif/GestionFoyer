@@ -1,5 +1,6 @@
 package tn.esprim.gestionfoyer.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,5 +26,6 @@ public class Etudiant implements Serializable {
 
     @ManyToMany(mappedBy = "etudiants", fetch = FetchType.LAZY)
     @ToString.Exclude
+    @JsonIgnore
     private Set<Reservation> reservations;
 }

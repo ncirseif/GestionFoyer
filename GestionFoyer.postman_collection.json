@@ -1,0 +1,178 @@
+{
+	"info": {
+		"name": "GestionFoyer - Chambre (WS REST)",
+		"description": "Test des Web Services REST du TP Foyer (CRUD Chambre) avec Postman.\nLancer l'application Spring Boot (port 8089, context-path /tpfoyer) puis executer les requetes dans l'ordre (ou avec le Collection Runner).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1 - Add Chambre",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"var chambre = pm.response.json();",
+							"pm.test(\"idChambre genere\", function () {",
+							"    pm.expect(chambre.idChambre).to.be.a(\"number\");",
+							"});",
+							"pm.collectionVariables.set(\"chambreId\", chambre.idChambre);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"numeroChambre\": 101,\n    \"typeC\": \"SIMPLE\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/chambre/add-chambre",
+					"host": ["{{baseUrl}}"],
+					"path": ["chambre", "add-chambre"]
+				}
+			}
+		},
+		{
+			"name": "2 - Retrieve All Chambres",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Reponse est une liste\", function () {",
+							"    pm.expect(pm.response.json()).to.be.an(\"array\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/chambre/retrieve-all-chambres",
+					"host": ["{{baseUrl}}"],
+					"path": ["chambre", "retrieve-all-chambres"]
+				}
+			}
+		},
+		{
+			"name": "3 - Retrieve Chambre",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Bonne chambre\", function () {",
+							"    pm.expect(pm.response.json().idChambre).to.eql(Number(pm.collectionVariables.get(\"chambreId\")));",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/chambre/retrieve-chambre/{{chambreId}}",
+					"host": ["{{baseUrl}}"],
+					"path": ["chambre", "retrieve-chambre", "{{chambreId}}"]
+				}
+			}
+		},
+		{
+			"name": "4 - Modify Chambre",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Chambre modifiee\", function () {",
+							"    var chambre = pm.response.json();",
+							"    pm.expect(chambre.numeroChambre).to.eql(202);",
+							"    pm.expect(chambre.typeC).to.eql(\"DOUBLE\");",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"idChambre\": {{chambreId}},\n    \"numeroChambre\": 202,\n    \"typeC\": \"DOUBLE\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/chambre/modify-chambre",
+					"host": ["{{baseUrl}}"],
+					"path": ["chambre", "modify-chambre"]
+				}
+			}
+		},
+		{
+			"name": "5 - Remove Chambre",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Status 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/chambre/remove-chambre/{{chambreId}}",
+					"host": ["{{baseUrl}}"],
+					"path": ["chambre", "remove-chambre", "{{chambreId}}"]
+				}
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8089/tpfoyer"
+		},
+		{
+			"key": "chambreId",
+			"value": "1"
+		}
+	]
+}
