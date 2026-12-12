@@ -1,5 +1,6 @@
 package tn.esprim.gestionfoyer.entities;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -22,6 +23,7 @@ public class Etudiant implements Serializable {
     private String prenomEt;
     private Long cin;
     private String ecole;
+    @JsonFormat(pattern = "yyyy/MM/dd")
     private Date dateNaissance;
 
     @ManyToMany(mappedBy = "etudiants", fetch = FetchType.LAZY)

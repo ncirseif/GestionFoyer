@@ -14,6 +14,8 @@ import java.util.Set;
 @NoArgsConstructor
 @ToString
 public class Reservation implements Serializable {
+    // Identifiant fonctionnel : numChambre-nomBloc-anneeUniversitaire (ex : 1-A-2026-2027).
+    // Il est donc affecte par le service (pas de @GeneratedValue) ; le CRUD genere un UUID s'il est absent.
     @Id
     private String idReservation;
     private Date anneeUniversitaire;

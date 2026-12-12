@@ -1,0 +1,1408 @@
+{
+  "info": {
+    "name": "TP Foyer - CRUD + Services avances",
+    "description": "CRUD web services for GestionFoyer. Run with Spring Boot on :8089, context path /tpfoyer.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Universite",
+      "item": [
+        {
+          "name": "Add Universite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/universite/add-universite",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomUniversite\": \"ESPRIT-{{crudRunId}}\",\n  \"adresse\": \"Ariana\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"crudRunId\", Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"universiteId\", pm.response.json().idUniversite);",
+                  "pm.test(\"has idUniversite\", () => pm.expect(pm.response.json().idUniversite).to.exist);",
+                  "pm.collectionVariables.set(\"crudNomUniversite\", pm.response.json().nomUniversite);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve all Universites",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/universite/retrieve-all-universites"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"is array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve Universite",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/universite/retrieve-universite/{{universiteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"same id\", () => pm.expect(String(pm.response.json().idUniversite)).to.eql(String(pm.collectionVariables.get(\"universiteId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modify Universite",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/universite/modify-universite",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomUniversite\": \"{{crudNomUniversite}}\",\n  \"adresse\": \"El Ghazala\",\n  \"idUniversite\": \"{{universiteId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add Foyer (pour affectation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/foyer/add-foyer",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomFoyer\": \"Foyer Universite\",\n  \"capaciteFoyer\": 100\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"affFoyerId\", pm.response.json().idFoyer);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Affecter Foyer A Universite",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/universite/affecterFoyerAUniversite/{{affFoyerId}}/{{crudNomUniversite}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"foyer affecte\", () => pm.expect(pm.response.json().foyer.idFoyer).to.eql(pm.collectionVariables.get(\"affFoyerId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desaffecter Foyer A Universite",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/universite/desaffecterFoyerAUniversite/{{universiteId}}",
+            "description": "Retire le foyer affecte a l'universite {{universiteId}}. Prerequis : l'universite doit avoir un foyer (affecterFoyerAUniversitaire)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"same universite returned\", () => pm.expect(String(pm.response.json().idUniversite)).to.eql(String(pm.collectionVariables.get(\"universiteId\"))));",
+                  "pm.test(\"foyer is null\", () => pm.expect(pm.response.json().foyer).to.be.null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Universite",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/universite/remove-universite/{{universiteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Foyer",
+      "item": [
+        {
+          "name": "Add Foyer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/foyer/add-foyer",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomFoyer\": \"Foyer A\",\n  \"capaciteFoyer\": 200\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"foyerId\", pm.response.json().idFoyer);",
+                  "pm.test(\"has idFoyer\", () => pm.expect(pm.response.json().idFoyer).to.exist);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve all Foyers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/foyer/retrieve-all-foyers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"is array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve Foyer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/foyer/retrieve-foyer/{{foyerId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"same id\", () => pm.expect(String(pm.response.json().idFoyer)).to.eql(String(pm.collectionVariables.get(\"foyerId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modify Foyer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/foyer/modify-foyer",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomFoyer\": \"Foyer A (modifié)\",\n  \"capaciteFoyer\": 250,\n  \"idFoyer\": \"{{foyerId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Foyer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/foyer/remove-foyer/{{foyerId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bloc",
+      "item": [
+        {
+          "name": "Add Bloc",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/bloc/add-bloc",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomBloc\": \"Bloc A\",\n  \"capaciteBloc\": 50\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"blocId\", pm.response.json().idBloc);",
+                  "pm.test(\"has idBloc\", () => pm.expect(pm.response.json().idBloc).to.exist);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve all Blocs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/bloc/retrieve-all-blocs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"is array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve Bloc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/bloc/retrieve-bloc/{{blocId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"same id\", () => pm.expect(String(pm.response.json().idBloc)).to.eql(String(pm.collectionVariables.get(\"blocId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modify Bloc",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/bloc/modify-bloc",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomBloc\": \"Bloc A (modifié)\",\n  \"capaciteBloc\": 60,\n  \"idBloc\": \"{{blocId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Bloc",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/bloc/remove-bloc/{{blocId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chambre",
+      "item": [
+        {
+          "name": "Add Chambre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/chambre/add-chambre",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroChambre\": 101,\n  \"typeC\": \"DOUBLE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"chambreId\", pm.response.json().idChambre);",
+                  "pm.test(\"has idChambre\", () => pm.expect(pm.response.json().idChambre).to.exist);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve all Chambres",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/chambre/retrieve-all-chambres"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"is array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve Chambre",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/chambre/retrieve-chambre/{{chambreId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"same id\", () => pm.expect(String(pm.response.json().idChambre)).to.eql(String(pm.collectionVariables.get(\"chambreId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modify Chambre",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/chambre/modify-chambre",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroChambre\": 102,\n  \"typeC\": \"SIMPLE\",\n  \"idChambre\": \"{{chambreId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Chambre",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/chambre/remove-chambre/{{chambreId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Etudiant",
+      "item": [
+        {
+          "name": "Add Etudiant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/etudiant/add-etudiant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomEt\": \"Ben Ali\",\n  \"prenomEt\": \"Sami\",\n  \"cin\": {{crudCin}},\n  \"ecole\": \"ESPRIT\",\n  \"dateNaissance\": \"2003-05-14\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"crudCin\", 10000000 + Math.floor(Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"etudiantId\", pm.response.json().idEtudiant);",
+                  "pm.test(\"has idEtudiant\", () => pm.expect(pm.response.json().idEtudiant).to.exist);",
+                  "pm.test(\"DTO : ni cin ni dateNaissance\", () => { pm.expect(pm.response.json()).to.not.have.property(\"cin\"); pm.expect(pm.response.json()).to.not.have.property(\"dateNaissance\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add Etudiants (liste)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/etudiant/add-etudiants",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"nomEt\": \"Mejri\", \"prenomEt\": \"Amal\", \"cin\": {{crudCinListe1}}, \"ecole\": \"ESPRIT\" },\n  { \"nomEt\": \"Gharbi\", \"prenomEt\": \"Omar\", \"cin\": {{crudCinListe2}}, \"ecole\": \"ESPRIT\" }\n]"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"crudCinListe1\", 10000000 + Math.floor(Math.random() * 89999999));",
+                  "pm.collectionVariables.set(\"crudCinListe2\", 10000000 + Math.floor(Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"2 etudiants crees\", () => { pm.expect(pm.response.json()).to.have.lengthOf(2); pm.response.json().forEach(e => pm.expect(e.idEtudiant).to.exist); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve all Etudiants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/etudiant/retrieve-all-etudiants"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"is array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve Etudiant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/etudiant/retrieve-etudiant/{{etudiantId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"same id\", () => pm.expect(String(pm.response.json().idEtudiant)).to.eql(String(pm.collectionVariables.get(\"etudiantId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modify Etudiant",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/etudiant/modify-etudiant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomEt\": \"Ben Ali\",\n  \"prenomEt\": \"Sami\",\n  \"cin\": {{crudCin}},\n  \"ecole\": \"ESPRIT Prépa\",\n  \"dateNaissance\": \"2003/05/14\",\n  \"idEtudiant\": \"{{etudiantId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Etudiant",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/etudiant/remove-etudiant/{{etudiantId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reservation",
+      "item": [
+        {
+          "name": "Add Reservation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reservation/add-reservation",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anneeUniversitaire\": \"2026-09-01\",\n  \"estValide\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"reservationId\", pm.response.json().idReservation);",
+                  "pm.test(\"has idReservation\", () => pm.expect(pm.response.json().idReservation).to.exist);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve all Reservations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/retrieve-all-reservations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"is array\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve Reservation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/retrieve-reservation/{{reservationId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"same id\", () => pm.expect(String(pm.response.json().idReservation)).to.eql(String(pm.collectionVariables.get(\"reservationId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modify Reservation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reservation/modify-reservation",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idReservation\": \"{{reservationId}}\",\n  \"anneeUniversitaire\": \"2026-09-01\",\n  \"estValide\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Reservation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/remove-reservation/{{reservationId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Services avances",
+      "description": "Partie 5 + Workshop DTO + Validators. Dossier autonome : cree ses propres donnees (noms et CIN uniques a chaque execution).",
+      "item": [
+        {
+          "name": "Setup - Add Universite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/universite/add-universite",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomUniversite\": \"UNIV-{{runId}}\",\n  \"adresse\": \"Ariana\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now();",
+                  "pm.collectionVariables.set(\"runId\", runId);",
+                  "pm.collectionVariables.set(\"advCin\", 10000000 + Math.floor(Math.random() * 89999999));",
+                  "pm.collectionVariables.set(\"advCin2\", 10000000 + Math.floor(Math.random() * 89999999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"advUniversiteId\", pm.response.json().idUniversite);",
+                  "pm.collectionVariables.set(\"advNomUniversite\", pm.response.json().nomUniversite);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup - Ajouter foyer + blocs et affecter a l'universite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/foyer/ajouter-foyer-et-affecter-a-universite/{{advUniversiteId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomFoyer\": \"Foyer {{runId}}\",\n  \"capaciteFoyer\": 200,\n  \"blocs\": [ { \"nomBloc\": \"B{{runId}}\", \"capaciteBloc\": 30 } ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const bloc = pm.response.json().blocs[0];",
+                  "pm.test(\"bloc cree\", () => pm.expect(bloc.idBloc).to.exist);",
+                  "pm.collectionVariables.set(\"advBlocId\", bloc.idBloc);",
+                  "pm.collectionVariables.set(\"advNomBloc\", bloc.nomBloc);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup - Add Chambre SIMPLE dans le bloc",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/chambre/add-chambre",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroChambre\": {{advNumChambre}},\n  \"typeC\": \"SIMPLE\",\n  \"bloc\": { \"idBloc\": {{advBlocId}} }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"advNumChambre\", 1000 + Math.floor(Math.random() * 8999));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"chambre dans le bloc\", () => pm.expect(pm.response.json().bloc.idBloc).to.eql(pm.collectionVariables.get(\"advBlocId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup - Add Etudiant 1 (DTO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/etudiant/add-etudiant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomEt\": \"BenAli\",\n  \"prenomEt\": \"Sami\",\n  \"cin\": {{advCin}},\n  \"ecole\": \"ESPRIT\",\n  \"dateNaissance\": \"2003-05-14\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup - Add Etudiant 2 (DTO, sans ecole ni date)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/etudiant/add-etudiant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomEt\": \"Trabelsi\",\n  \"prenomEt\": \"Ines\",\n  \"cin\": {{advCin2}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"ecole null\", () => pm.expect(pm.response.json().ecole).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validation - Add Etudiant sans nom -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/etudiant/add-etudiant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prenomEt\": \"Ines\",\n  \"cin\": 87654321\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"message nomEt\", () => pm.expect(pm.response.json().nomEt).to.eql(\"Le nom est obligatoire\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chambres par bloc et type (Keywords)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/chambre/chambres-par-bloc-et-type/{{advBlocId}}/SIMPLE"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"contient la chambre\", () => pm.expect(pm.response.json().map(c => c.numeroChambre)).to.include(Number(pm.collectionVariables.get(\"advNumChambre\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chambres par bloc et type (JPQL)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/chambre/chambres-par-bloc-et-type-jpql/{{advBlocId}}/SIMPLE"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"contient la chambre\", () => pm.expect(pm.response.json().map(c => c.numeroChambre)).to.include(Number(pm.collectionVariables.get(\"advNumChambre\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chambres non reservees (avant reservation)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/chambre/chambres-non-reservees/{{advNomUniversite}}/SIMPLE"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"1 chambre libre\", () => pm.expect(pm.response.json()).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ajouter reservation (etudiant 1)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/ajouter-reservation/{{advBlocId}}/{{advCin}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "const d = new Date(); const debut = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;",
+                  "pm.test(\"numReservation = numChambre-nomBloc-anneeUniversitaire\", () => pm.expect(r.idReservation).to.eql(`${pm.collectionVariables.get(\"advNumChambre\")}-${pm.collectionVariables.get(\"advNomBloc\")}-${debut}-${debut + 1}`));",
+                  "pm.test(\"estValide true\", () => pm.expect(r.estValide).to.eql(true));",
+                  "pm.test(\"DTO : etudiants en texte\", () => pm.expect(r.etudiants).to.eql([\"BenAli Sami\"]));",
+                  "pm.collectionVariables.set(\"advReservationId\", r.idReservation);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ajouter reservation (etudiant 2) -> capacite atteinte 409",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/ajouter-reservation/{{advBlocId}}/{{advCin2}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"capacite maximale\", () => pm.expect(pm.response.json().message).to.include(\"Capacite maximale atteinte\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reservations d'un etudiant par CIN (DTO)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/reservations/etudiant/{{advCin}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json()[0];",
+                  "pm.test(\"une reservation\", () => pm.expect(pm.response.json()).to.have.lengthOf(1));",
+                  "pm.test(\"champs du DTO\", () => { pm.expect(r.typeChambre).to.eql(\"SIMPLE\"); pm.expect(r.nomBloc).to.eql(pm.collectionVariables.get(\"advNomBloc\")); pm.expect(r).to.not.have.property(\"chambre\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reservations par annee universitaire et universite",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/reservations-par-annee-et-universite?anneeUniversite={{today}}&nomUniversite={{advNomUniversite}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"today\", new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"la reservation de l'annee\", () => pm.expect(pm.response.json().map(r => r.idReservation)).to.eql([pm.collectionVariables.get(\"advReservationId\")]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chambres non reservees (apres reservation)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/chambre/chambres-non-reservees/{{advNomUniversite}}/SIMPLE"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"plus de chambre libre\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve all Reservations (DTO)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/retrieve-all-reservations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"pas d'objets Etudiant/Chambre\", () => pm.response.json().forEach(r => { pm.expect(r).to.not.have.property(\"chambre\"); r.etudiants.forEach(e => pm.expect(e).to.be.a(\"string\")); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler reservation (etudiant 1)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/annuler-reservation/{{advCin}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"estValide false\", () => pm.expect(r.estValide).to.eql(false));",
+                  "pm.test(\"etudiant desaffecte\", () => pm.expect(r.etudiants).to.eql([]));",
+                  "pm.test(\"chambre desaffectee\", () => pm.expect(r.numeroChambre).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ajouter reservation (etudiant 2) apres annulation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/reservation/ajouter-reservation/{{advBlocId}}/{{advCin2}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"meme numero de reservation, revalide\", () => { pm.expect(pm.response.json().idReservation).to.eql(pm.collectionVariables.get(\"advReservationId\")); pm.expect(pm.response.json().estValide).to.eql(true); pm.expect(pm.response.json().etudiants).to.eql([\"Trabelsi Ines\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8089/tpfoyer"
+    },
+    {
+      "key": "universiteId",
+      "value": ""
+    },
+    {
+      "key": "foyerId",
+      "value": ""
+    },
+    {
+      "key": "blocId",
+      "value": ""
+    },
+    {
+      "key": "chambreId",
+      "value": ""
+    },
+    {
+      "key": "etudiantId",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": "RES-2026-001"
+    },
+    {
+      "key": "crudCin",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "advUniversiteId",
+      "value": ""
+    },
+    {
+      "key": "advNomUniversite",
+      "value": ""
+    },
+    {
+      "key": "advBlocId",
+      "value": ""
+    },
+    {
+      "key": "advNomBloc",
+      "value": ""
+    },
+    {
+      "key": "advNumChambre",
+      "value": ""
+    },
+    {
+      "key": "advCin",
+      "value": ""
+    },
+    {
+      "key": "advCin2",
+      "value": ""
+    },
+    {
+      "key": "advReservationId",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "affFoyerId",
+      "value": ""
+    },
+    {
+      "key": "crudRunId",
+      "value": ""
+    },
+    {
+      "key": "crudNomUniversite",
+      "value": ""
+    },
+    {
+      "key": "crudCinListe1",
+      "value": ""
+    },
+    {
+      "key": "crudCinListe2",
+      "value": ""
+    }
+  ]
+}
